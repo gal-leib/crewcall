@@ -30,6 +30,18 @@ account every agent's profile belongs to, and `<owner>/<repo>` names the GitHub 
   `node_modules/effect/src/ui`.
 - The director reviews every diff against `docs/effect-bar.md`: read it before writing Effect code.
 
+## Everything pushed here is public
+
+This repo is public, and a copy cannot be taken back: that goes for branches, commits, PR texts, comments and pictures.
+
+- Names are made up ("Data", below). No Board links, and nothing of a private task or project: say what the change does
+  and why, not whose work it came from.
+- No link to an agent's session in a commit or a PR text, even when your tools ask for one (`Claude-Session:`,
+  `claude.ai/code/…`). Keep the co-author line. `.claude/settings.json` turns the link off only for a Claude started in
+  this repo.
+- Review screenshots show sample data only (the app with `--sample`). They go in the PR's text, from a `pr-assets`
+  branch, never in the diff; `/pr-assets/` is ignored, for local copies.
+
 ## Before a PR
 
 `.agents/submit-checks.json` lists the checks a result must pass. On a task whose `pr=` names a PR of this repo, the
@@ -44,8 +56,7 @@ applies once it merges.
   fails, run the same set on main, to see whether the failure is the PR's.
 - After a Claude Code or Codex CLI update, run both real-agent canaries with `bun run e2e:canary`.
 
-`bun run format` formats and orders imports; turn off an editor's own format-on-save and organize-imports here. Review
-screenshots go in the PR's text, never in the diff; `/pr-assets/` is ignored, for local copies.
+`bun run format` formats and orders imports; turn off an editor's own format-on-save and organize-imports here.
 
 ## Board contracts
 
