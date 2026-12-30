@@ -1,0 +1,13 @@
+{
+  "name": "@orchestration/e2e",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@effect/platform-bun": "4.2.2",
+    "@orchestration/agents": "workspace:*",
+    "@orchestration/core": "workspace:*",
+    "@orchestration/mcp": "workspace:*",
+    "effect": "4.2.2",
+    "playwright-core": "1.65.2"
+  }
+}

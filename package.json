@@ -1,0 +1,36 @@
+{
+  "name": "orchestration",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "tests/*"
+  ],
+  "scripts": {
+    "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
+    "test:integration": "scripts/suite.sh scripts/bun.sh test --parallel=2 --no-isolate ./apps/*/test/*.integration.ts ./packages/*/test/*.integration.ts",
+    "e2e:canary": "systemd-run --user --quiet --collect --wait --pipe --same-dir --setenv=PATH scripts/bun.sh test ./tests/e2e/canaries/*.e2e.ts",
+    "typecheck": "scripts/bun.sh check -p tsconfig.json",
+    "lint": "effect-tsgo oxlint && scripts/bun.sh fmt --check .",
+    "lint:fix": "effect-tsgo oxlint --fix && scripts/bun.sh fmt .",
+    "format": "scripts/bun.sh fmt .",
+    "dev": "bun run --cwd apps/app dev",
+    "start": "bun run --cwd apps/app start",
+    "state": "bun apps/cli/src/state.ts",
+    "pr:reply": "bun apps/cli/src/pr-reply.ts",
+    "pr:review": "bun apps/cli/src/pr-review.ts",
+    "board:schemas": "bun packages/core/scripts/board-schemas.ts",
+    "e2e:launch": "scripts/suite.sh scripts/bun.sh tests/e2e/launch/main.ts"
+  },
+  "dependencies": {
+    "effect": "4.2.2"
+  },
+  "devDependencies": {
+    "@effect/tsgo": "0.80.0",
+    "@types/bun": "1.5.0",
+    "oxlint": "1.99.0",
+    "oxlint-tsgolint": "7.1.2000"
+  }
+}

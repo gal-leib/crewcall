@@ -1,0 +1,24 @@
+# The Board app for your phone, iPad and Mac: on 127.0.0.1:4180, published on the tailnet
+# by Tailscale Serve (https://<this machine>:8443, tailnet only), and only for your login.
+# Installed by deploy/install.sh, which writes the environment file and the Serve entry.
+[Unit]
+Description=Board app on the tailnet (Tailscale Serve :8443, one login only)
+After=local-board.service
+Wants=local-board.service
+
+[Service]
+WorkingDirectory=%h/work/orchestration-live
+# OWNER_LOGIN and ALLOWED_HOSTS: your tailnet login and the Serve name. Not in the repo.
+EnvironmentFile=%h/.config/orchestration/board-app.env
+# MCP_PORT: the agents' MCP endpoint (packages/mcp/src/Mcp.ts), loopback only and never published by Serve.
+Environment=HOST=127.0.0.1 PORT=4180 MCP_PORT=4181 BOARD_URL=http://127.0.0.1:4100/api/board
+ExecStart=%h/.local/share/mise/installs/bun/1.5.0/bin/bun apps/app/src/server/main.ts
+# The app exits 130 when a stop's SIGTERM interrupts it: a normal stop, not a failure. `always` still starts it again
+# after an exit 130 no stop asked for.
+SuccessExitStatus=130
+Restart=always
+RestartSec=3
+UMask=0077
+
+[Install]
+WantedBy=default.target

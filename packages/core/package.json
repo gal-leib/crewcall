@@ -1,0 +1,14 @@
+{
+  "name": "@orchestration/core",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@effect/sql-sqlite-bun": "4.2.2",
+    "@vercel/board": "0.88.0",
+    "effect": "4.2.2"
+  }
+}

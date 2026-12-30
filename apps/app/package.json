@@ -1,0 +1,16 @@
+{
+  "name": "@orchestration/app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun src/server/main.ts",
+    "dev": "bun --watch src/server/main.ts"
+  },
+  "dependencies": {
+    "@effect/platform-bun": "4.2.2",
+    "@orchestration/agents": "workspace:*",
+    "@orchestration/core": "workspace:*",
+    "@orchestration/mcp": "workspace:*",
+    "effect": "4.2.2"
+  }
+}

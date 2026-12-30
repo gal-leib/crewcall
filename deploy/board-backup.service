@@ -1,0 +1,8 @@
+[Unit]
+Description=Back up the local Vercel Board (database and attachments)
+
+[Service]
+Type=oneshot
+ExecStart=%h/work/orchestration-live/scripts/board-backup.sh %h/.board %h/.local/share/board-backups
+UMask=0077
+Nice=10

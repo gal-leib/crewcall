@@ -1,0 +1,17 @@
+{
+  "name": "@orchestration/mcp",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@effect/platform-bun": "4.2.2",
+    "@orchestration/agents": "workspace:*",
+    "@orchestration/core": "workspace:*",
+    "effect": "4.2.2"
+  },
+  "devDependencies": {
+    "@vercel/board": "0.88.0"
+  }
+}

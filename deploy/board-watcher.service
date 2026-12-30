@@ -1,0 +1,25 @@
+[Unit]
+Description=Board watcher: renews worker leases, reports worker pane exits and prompts
+After=local-board.service
+Wants=local-board.service
+
+[Service]
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=BOARD_URL=http://127.0.0.1:4100/api/board
+Environment=WATCH_PROFILE=monitor
+Environment=REX_SERVER=unix://%t/rex/server.sock
+WorkingDirectory=%h/work/orchestration-live
+ExecStart=%h/.local/share/mise/installs/bun/1.5.0/bin/bun apps/cli/src/watch.ts
+# A restart costs every lead one reconcile turn; back off so a crash loop can't spam them.
+Restart=always
+RestartSec=5s
+RestartSteps=6
+RestartMaxDelaySec=10min
+UMask=0077
+# A stop signals bun alone: it interrupts the program, whose scope ends the follower's gh children, so their deaths
+# are not logged as errors (with the whole control group signalled, gh died first). What is left is killed at the
+# stop timeout as before.
+KillMode=mixed
+
+[Install]
+WantedBy=default.target

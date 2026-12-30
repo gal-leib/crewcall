@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "types": ["bun"],
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        // Effect marks the UI modules the Board app uses as experimental.
+        "overrides": [
+          {
+            "include": ["apps/app/src/client/**/*.ts", "apps/app/test/**/*.ts"],
+            "options": { "allowedExperimentalApis": ["effect/ui"] }
+          }
+        ],
+        // Effect's TaggedErrors use a literal _tag without a separate nominal brand.
+        "brandedSchemaClasses": ["Class", "TaggedClass", "Error", "Opaque"]
+      }
+    ]
+  },
+  "include": ["packages/*/src", "packages/*/test", "packages/*/scripts", "apps/*/src", "apps/*/test", "tests"],
+  "exclude": ["**/node_modules", "**/dist"]
+}

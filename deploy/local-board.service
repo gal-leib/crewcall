@@ -1,0 +1,12 @@
+[Unit]
+Description=Local Vercel Board
+
+[Service]
+WorkingDirectory=%h/work/orchestration-live
+ExecStart=%h/work/orchestration-live/scripts/board serve --dir %h/.board --port 4100 --no-open
+Restart=on-failure
+RestartSec=3
+UMask=0077
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,214 @@
+{
+  "path": "/home/sample/.config/rex/init.lua",
+  "resume_rules": [
+    {
+      "name": "claude",
+      "built_in": true,
+      "source": "default",
+      "rule": {
+        "command": [
+          "claude",
+          "--resume",
+          {
+            "match": "uuid"
+          }
+        ],
+        "env": {
+          "CLAUDE_CONFIG_DIR": "keep"
+        },
+        "except": ["mcp", "ultrareview", "attach", "agents"],
+        "flags": {
+          "--add-dir": {
+            "1": "keep",
+            "values": "many"
+          },
+          "--agent": {
+            "1": "keep",
+            "values": 1
+          },
+          "--agents": {
+            "1": "keep",
+            "values": 1
+          },
+          "--allow-dangerously-skip-permissions": "keep",
+          "--allowed-tools": {
+            "1": "keep",
+            "values": "many"
+          },
+          "--allowedTools": {
+            "1": "keep",
+            "values": "many"
+          },
+          "--append-system-prompt": {
+            "1": "keep",
+            "values": 1
+          },
+          "--autocompact": {
+            "1": "keep",
+            "values": 1
+          },
+          "--ax-screen-reader": "keep",
+          "--bare": "keep",
+          "--betas": {
+            "1": "keep",
+            "values": "many"
+          },
+          "--brief": "keep",
+          "--chrome": "keep",
+          "--continue": "drop",
+          "--dangerously-skip-permissions": "keep",
+          "--debug": {
+            "1": "keep",
+            "values": "optional"
+          },
+          "--debug-file": {
+            "1": "keep",
+            "values": 1
+          },
+          "--disable-slash-commands": "keep",
+          "--disallowed-tools": {
+            "1": "keep",
+            "values": "many"
+          },
+          "--disallowedTools": {
+            "1": "keep",
+            "values": "many"
+          },
+          "--effort": {
+            "1": "keep",
+            "values": 1
+          },
+          "--exclude-dynamic-system-prompt-sections": "keep",
+          "--fallback-model": {
+            "1": "keep",
+            "values": 1
+          },
+          "--file": {
+            "1": "drop",
+            "values": "many"
+          },
+          "--fork-session": "drop",
+          "--from-pr": {
+            "1": "drop",
+            "values": "optional"
+          },
+          "--ide": "keep",
+          "--mcp-config": {
+            "1": "keep",
+            "values": "many"
+          },
+          "--model": {
+            "1": "keep",
+            "values": 1
+          },
+          "--name": {
+            "1": "keep",
+            "values": 1
+          },
+          "--no-chrome": "keep",
+          "--permission-mode": {
+            "1": "keep",
+            "values": 1
+          },
+          "--plugin-dir": {
+            "1": "keep",
+            "values": 1
+          },
+          "--plugin-url": {
+            "1": "keep",
+            "values": 1
+          },
+          "--prompt-suggestions": {
+            "1": "keep",
+            "values": "optional"
+          },
+          "--remote-control": {
+            "1": "keep",
+            "values": "optional"
+          },
+          "--remote-control-session-name-prefix": {
+            "1": "keep",
+            "values": 1
+          },
+          "--restricted": "keep",
+          "--resume": {
+            "1": "drop",
+            "values": "optional"
+          },
+          "--safe-mode": "keep",
+          "--session-id": {
+            "1": "drop",
+            "values": 1
+          },
+          "--setting-sources": {
+            "1": "keep",
+            "values": 1
+          },
+          "--settings": {
+            "1": "keep",
+            "values": 1
+          },
+          "--strict-mcp-config": "keep",
+          "--system-prompt": {
+            "1": "keep",
+            "values": 1
+          },
+          "--system-prompt-snapshot": {
+            "1": "keep",
+            "values": 1
+          },
+          "--teleport": {
+            "1": "drop",
+            "values": "optional"
+          },
+          "--tmux": "drop",
+          "--tools": {
+            "1": "keep",
+            "values": "many"
+          },
+          "--verbose": "keep",
+          "--worktree": {
+            "1": "drop",
+            "values": "optional"
+          },
+          "-c": "drop",
+          "-d": {
+            "1": "keep",
+            "values": "optional"
+          },
+          "-n": {
+            "1": "keep",
+            "values": 1
+          },
+          "-r": {
+            "1": "drop",
+            "values": "optional"
+          },
+          "-w": {
+            "1": "drop",
+            "values": "optional"
+          }
+        }
+      },
+      "kept_env": ["CLAUDE_CONFIG_DIR"]
+    },
+    {
+      "name": "codex",
+      "built_in": true,
+      "source": "default",
+      "rule": {
+        "command": [
+          "codex",
+          "resume",
+          {
+            "match": "uuid"
+          }
+        ],
+        "env": {
+          "CODEX_HOME": "keep"
+        }
+      },
+      "kept_env": ["CODEX_HOME"]
+    }
+  ]
+}

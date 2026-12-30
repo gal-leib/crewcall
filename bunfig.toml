@@ -1,0 +1,18 @@
+[install]
+linker = "isolated"
+globalStore = true
+
+[test]
+pathIgnorePatterns = ["**/node_modules/**"]
+
+[fmt]
+printWidth = 120
+semi = false
+trailingComma = "none"
+ignorePatterns = ["*.md", "*.html", "*.toml"]
+
+[fmt.sortImports]
+newlinesBetween = false
+sortSideEffects = false
+partitionByNewline = true
+partitionByComment = true

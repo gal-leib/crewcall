@@ -1,0 +1,10 @@
+#!/bin/bash
+# The board CLI apps/cli pins (bun.lock), by mise's node: the local board needs node:sqlite. See scripts/README.md.
+# Inside an agent (Claude Code, Codex and Antigravity mark every command they run), a write with no profile is refused: it would be
+# the director's. They write as themselves from a terminal of their own, or in an agent's with BOARD_OWNER=1.
+here=$(readlink -f "${BASH_SOURCE[0]}"); here=${here%/*}  # through the ~/.local/bin link, back to this checkout
+guard=()
+[[ -n ${CLAUDECODE:-}${CODEX_THREAD_ID:-}${ANTIGRAVITY_CONVERSATION_ID:-} && -z ${BOARD_PROFILE:-} && ${BOARD_OWNER:-} != 1 ]] &&
+  guard=(--import "$here/../apps/cli/src/board-guard.ts")
+exec "${BOARD_NODE:-$HOME/.local/share/mise/installs/node/lts/bin/node}" "${guard[@]}" \
+  "$here/../apps/cli/node_modules/@vercel/board/dist/cli.mjs" "$@"

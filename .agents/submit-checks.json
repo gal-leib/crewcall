@@ -1,0 +1,24 @@
+{
+  "checks": [
+    { "name": "lint", "how": "bun run lint" },
+    { "name": "typecheck", "how": "bun run typecheck" },
+    { "name": "test", "how": "bun test. Say how each new test fails without the change" },
+    { "name": "test-integration", "how": "bun run test:integration" },
+    { "name": "code-review", "how": "/code-review high on the branch, each finding fixed or answered" },
+    {
+      "name": "effect-bar",
+      "how": "the effect-bar review subagent (.claude/agents/effect-bar.md) on the branch's diff against docs/effect-bar.md, each finding fixed or answered",
+      "when": "A change to code, not only text"
+    },
+    {
+      "name": "simplify",
+      "how": "last of the reviews, once their fixes are in: the /simplify skill itself, as it says to run it, on the whole branch, not your own pass over the diff. Cut every option, setting and guard no real case needs",
+      "when": "A change to code, not only text"
+    },
+    {
+      "name": "e2e",
+      "how": "once, after the reviews' fixes: bun run e2e:launch <checkout> on the PR's worktree, with the E2E_CASES its change needs (tests/e2e/launch/README.md). Only if a case fails, run the same set on main, to see whether the failure is the PR's",
+      "when": "A change to the core path (`launch.sh` launch, resume or close, the Stop hook, the watcher, a state database migration, the app's actions, `launch_worker`)"
+    }
+  ]
+}

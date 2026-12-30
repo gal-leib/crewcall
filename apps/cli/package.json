@@ -1,0 +1,16 @@
+{
+  "name": "@orchestration/cli",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "wake": "bun src/wake.ts",
+    "watch": "bun src/watch.ts"
+  },
+  "dependencies": {
+    "@effect/platform-bun": "4.2.2",
+    "@orchestration/agents": "workspace:*",
+    "@orchestration/core": "workspace:*",
+    "@vercel/board": "0.88.0",
+    "effect": "4.2.2"
+  }
+}

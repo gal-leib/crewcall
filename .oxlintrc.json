@@ -1,0 +1,69 @@
+{
+  "$schema": "./node_modules/@effect/tsgo/oxlint-schema.json",
+  // Effect's type-aware language-service rules, all at error.
+  "extends": ["./node_modules/@effect/tsgo/oxlint-presets/strict.json"],
+  "ignorePatterns": ["**/dist/**"],
+  // The native-rule tuning below follows Effect's own repo (its packages/tools/oxc/oxlintrc.json),
+  // without its unpublished effect/* JS plugin, and only the entries the categories do not already give.
+  "plugins": ["typescript", "import", "oxc", "eslint", "unicorn", "node"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "rules": {
+    "typescript/consistent-type-imports": ["error", { "fixStyle": "inline-type-imports" }],
+    "typescript/no-import-type-side-effects": "error",
+    "import/no-duplicates": "error",
+    "eslint/no-console": "error",
+    "eslint/no-var": "error",
+    "unicorn/no-abusive-eslint-disable": "error",
+    "oxc/no-map-spread": "off",
+    "eslint/no-shadow": "off",
+    "eslint/require-yield": "off",
+    "eslint/no-await-in-loop": "off",
+    "unicorn/no-new-array": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/no-array-sort": "off",
+    "unicorn/no-array-reverse": "off",
+    "unicorn/require-post-message-target-origin": "off",
+    "unicorn/prefer-add-event-listener": "off",
+    "unicorn/prefer-set-has": "off",
+    "no-underscore-dangle": "off",
+    "typescript/no-confusing-non-null-assertion": "off",
+    "typescript/array-type": ["error", { "default": "generic", "readonly": "generic" }],
+    "typescript/no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
+
+    // Biome's recommended rules this repo kept before its linter was turned off.
+    "eslint/eqeqeq": ["error", "always", { "null": "ignore" }],
+    "eslint/prefer-const": "error",
+    "typescript/dot-notation": "error",
+    "unicorn/prefer-number-properties": "error",
+
+    // Ours, for the type-aware rules Effect's repo does not run (it lints without type information).
+    // tsc already refuses a missing return where the type needs one; this rule also flags exhaustive switches.
+    "typescript/consistent-return": "off",
+    // Flags the copy taken before a loop that changes the collection it walks, which is on purpose.
+    "unicorn/no-useless-spread": "off",
+    "typescript/no-unsafe-type-assertion": "error",
+    "typescript/no-base-to-string": "error",
+    "effecttsgo/any-unknown-in-error-context": "error",
+    // The app is built on Effect UI, HTTP and reactivity, which Effect 4 marks unstable.
+    "effecttsgo/unstable-api-usage": "off"
+  },
+  "overrides": [
+    {
+      "files": ["**/test/**", "**/scripts/**"],
+      "rules": {
+        "eslint/no-console": "off",
+        "typescript/no-unsafe-type-assertion": "off",
+        "effecttsgo/strict-effect-provide": "off"
+      }
+    },
+    {
+      // Entry points: the CLI's commands and the app's server.
+      "files": ["apps/cli/src/[a-z]*.ts", "apps/app/src/server/main.ts"],
+      "rules": { "effecttsgo/strict-effect-provide": "off" }
+    }
+  ]
+}

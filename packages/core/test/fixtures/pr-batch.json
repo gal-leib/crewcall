@@ -1,0 +1,577 @@
+{
+  "data": {
+    "p0": {
+      "pullRequest": {
+        "number": 87,
+        "url": "https://github.com/acme/uploader/pull/87",
+        "title": "Keep the recipes in order",
+        "state": "MERGED",
+        "isDraft": false,
+        "merged": true,
+        "mergedAt": "2026-11-05T13:30:00Z",
+        "closedAt": "2026-11-05T13:30:10Z",
+        "createdAt": "2026-11-02T09:20:00Z",
+        "updatedAt": "2026-11-05T13:31:00Z",
+        "author": {
+          "login": "acme-bot"
+        },
+        "baseRefName": "next",
+        "headRefOid": "b3e4bd84cdb8428892c1ca96ff2f05a2a9c1c7d0",
+        "reviewDecision": "APPROVED",
+        "mergeStateStatus": "UNKNOWN",
+        "mergeable": "UNKNOWN",
+        "isInMergeQueue": false,
+        "mergeCommit": {
+          "oid": "d9fe59788fe4f6c361c4e2fee91342db9e77186d"
+        },
+        "mergeQueueEntry": null,
+        "reviewRequests": {
+          "nodes": [
+            {
+              "requestedReviewer": {
+                "__typename": "User",
+                "login": "reviewer-b"
+              }
+            }
+          ]
+        },
+        "reviews": {
+          "totalCount": 6,
+          "nodes": [
+            {
+              "author": {
+                "login": "reviewer-c"
+              },
+              "state": "COMMENTED",
+              "submittedAt": "2026-11-05T11:00:00Z",
+              "comments": {
+                "totalCount": 3
+              }
+            },
+            {
+              "author": {
+                "login": "acme-bot"
+              },
+              "state": "COMMENTED",
+              "submittedAt": "2026-11-05T11:34:00Z",
+              "comments": {
+                "totalCount": 1
+              }
+            },
+            {
+              "author": {
+                "login": "acme-bot"
+              },
+              "state": "COMMENTED",
+              "submittedAt": "2026-11-05T11:35:00Z",
+              "comments": {
+                "totalCount": 1
+              }
+            },
+            {
+              "author": {
+                "login": "acme-bot"
+              },
+              "state": "COMMENTED",
+              "submittedAt": "2026-11-05T11:36:00Z",
+              "comments": {
+                "totalCount": 1
+              }
+            },
+            {
+              "author": {
+                "login": "reviewer-c"
+              },
+              "state": "APPROVED",
+              "submittedAt": "2026-11-05T11:55:00Z",
+              "comments": {
+                "totalCount": 0
+              }
+            },
+            {
+              "author": {
+                "login": "acme-bot"
+              },
+              "state": "COMMENTED",
+              "submittedAt": "2026-11-05T12:40:00Z",
+              "comments": {
+                "totalCount": 1
+              }
+            }
+          ]
+        },
+        "latestOpinionatedReviews": {
+          "nodes": [
+            {
+              "author": {
+                "login": "reviewer-c"
+              },
+              "state": "APPROVED",
+              "submittedAt": "2026-11-05T11:55:00Z"
+            }
+          ]
+        },
+        "reviewThreads": {
+          "nodes": [
+            {
+              "isResolved": true
+            },
+            {
+              "isResolved": true
+            },
+            {
+              "isResolved": true
+            }
+          ]
+        },
+        "commits": {
+          "nodes": [
+            {
+              "commit": {
+                "oid": "b3e4bd84cdb8428892c1ca96ff2f05a2a9c1c7d0",
+                "committedDate": "2026-11-05T12:10:00Z",
+                "statusCheckRollup": {
+                  "state": "SUCCESS",
+                  "contexts": {
+                    "totalCount": 22,
+                    "nodes": [
+                      {
+                        "__typename": "CheckRun",
+                        "name": "auto-review",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "web-format",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "pr-title",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "pr-title",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "format",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "web-tests",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "lint",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "tests",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "build",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "timings",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "publish-docs",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "unit (1, 17)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "unit (1, 18)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "unit (2, 17)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "unit (2, 18)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "unit (3, 17)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "unit (3, 18)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "unit (4, 17)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "unit (4, 18)",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "save-timings",
+                        "status": "COMPLETED",
+                        "conclusion": "SKIPPED"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "all-checks",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      },
+                      {
+                        "__typename": "CheckRun",
+                        "name": "bot-review",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "timelineItems": {
+          "nodes": [
+            {
+              "__typename": "PullRequestCommit",
+              "commit": {
+                "committedDate": "2026-11-02T09:10:00Z",
+                "oid": "65599baae3a8205246e9fcf613ca46c9095b704c"
+              }
+            },
+            {
+              "__typename": "ReviewRequestedEvent",
+              "createdAt": "2026-11-03T10:30:00Z",
+              "requestedReviewer": {
+                "__typename": "User",
+                "login": "reviewer-b"
+              }
+            },
+            {
+              "__typename": "PullRequestReview",
+              "submittedAt": "2026-11-05T11:00:00Z",
+              "state": "COMMENTED",
+              "author": {
+                "login": "reviewer-c"
+              }
+            },
+            {
+              "__typename": "PullRequestCommit",
+              "commit": {
+                "committedDate": "2026-11-05T11:20:00Z",
+                "oid": "8d9587871d59dc03866e9cd08c036c1eb37825e6"
+              }
+            },
+            {
+              "__typename": "ReviewRequestedEvent",
+              "createdAt": "2026-11-05T11:40:00Z",
+              "requestedReviewer": {
+                "__typename": "User",
+                "login": "reviewer-c"
+              }
+            },
+            {
+              "__typename": "PullRequestReview",
+              "submittedAt": "2026-11-05T11:55:00Z",
+              "state": "APPROVED",
+              "author": {
+                "login": "reviewer-c"
+              }
+            },
+            {
+              "__typename": "PullRequestCommit",
+              "commit": {
+                "committedDate": "2026-11-05T12:10:00Z",
+                "oid": "b3e4bd84cdb8428892c1ca96ff2f05a2a9c1c7d0"
+              }
+            },
+            {
+              "__typename": "AddedToMergeQueueEvent",
+              "createdAt": "2026-11-05T12:45:00Z"
+            },
+            {
+              "__typename": "MergedEvent",
+              "createdAt": "2026-11-05T13:30:00Z"
+            },
+            {
+              "__typename": "RemovedFromMergeQueueEvent",
+              "createdAt": "2026-11-05T13:30:00Z",
+              "reason": "merged"
+            },
+            {
+              "__typename": "ClosedEvent",
+              "createdAt": "2026-11-05T13:30:10Z"
+            }
+          ]
+        }
+      }
+    },
+    "p1": {
+      "pullRequest": {
+        "number": 1,
+        "url": "https://github.com/acme/demo/pull/1",
+        "title": "Demo PR 1",
+        "state": "MERGED",
+        "isDraft": false,
+        "merged": true,
+        "mergedAt": "2026-11-05T21:50:00Z",
+        "closedAt": "2026-11-05T21:50:00Z",
+        "createdAt": "2026-11-05T21:05:00Z",
+        "updatedAt": "2026-11-05T21:50:00Z",
+        "author": {
+          "login": "acme-bot"
+        },
+        "baseRefName": "main",
+        "headRefOid": "4f99b4a4ba155103944c0db21e92b5eedf5a5598",
+        "reviewDecision": null,
+        "mergeStateStatus": "UNKNOWN",
+        "mergeable": "UNKNOWN",
+        "isInMergeQueue": false,
+        "mergeCommit": {
+          "oid": "49275a7234ad3d461c9117b8b0d4548e2e799b92"
+        },
+        "mergeQueueEntry": null,
+        "reviewRequests": {
+          "nodes": []
+        },
+        "reviews": {
+          "totalCount": 2,
+          "nodes": [
+            {
+              "author": {
+                "login": "acme-bot"
+              },
+              "state": "COMMENTED",
+              "submittedAt": "2026-11-05T21:10:00Z",
+              "comments": {
+                "totalCount": 0
+              }
+            },
+            {
+              "author": {
+                "login": "acme-bot"
+              },
+              "state": "COMMENTED",
+              "submittedAt": "2026-11-05T21:11:00Z",
+              "comments": {
+                "totalCount": 1
+              }
+            }
+          ]
+        },
+        "latestOpinionatedReviews": {
+          "nodes": []
+        },
+        "reviewThreads": {
+          "nodes": [
+            {
+              "isResolved": false
+            }
+          ]
+        },
+        "commits": {
+          "nodes": [
+            {
+              "commit": {
+                "oid": "4f99b4a4ba155103944c0db21e92b5eedf5a5598",
+                "committedDate": "2026-11-05T21:40:00Z",
+                "statusCheckRollup": {
+                  "state": "SUCCESS",
+                  "contexts": {
+                    "totalCount": 1,
+                    "nodes": [
+                      {
+                        "__typename": "CheckRun",
+                        "name": "check",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "timelineItems": {
+          "nodes": [
+            {
+              "__typename": "PullRequestCommit",
+              "commit": {
+                "committedDate": "2026-11-05T21:00:00Z",
+                "oid": "6c3c797fc8e4363dbbc668d8f303339b8fc31e28"
+              }
+            },
+            {
+              "__typename": "PullRequestReview",
+              "submittedAt": "2026-11-05T21:10:00Z",
+              "state": "COMMENTED",
+              "author": {
+                "login": "acme-bot"
+              }
+            },
+            {
+              "__typename": "PullRequestReview",
+              "submittedAt": "2026-11-05T21:11:00Z",
+              "state": "COMMENTED",
+              "author": {
+                "login": "acme-bot"
+              }
+            },
+            {
+              "__typename": "PullRequestCommit",
+              "commit": {
+                "committedDate": "2026-11-05T21:20:00Z",
+                "oid": "cb787a7663ad12698019cd4827429966d0954005"
+              }
+            },
+            {
+              "__typename": "ClosedEvent",
+              "createdAt": "2026-11-05T21:30:00Z"
+            },
+            {
+              "__typename": "ReopenedEvent",
+              "createdAt": "2026-11-05T21:31:00Z"
+            },
+            {
+              "__typename": "PullRequestCommit",
+              "commit": {
+                "committedDate": "2026-11-05T21:40:00Z",
+                "oid": "4f99b4a4ba155103944c0db21e92b5eedf5a5598"
+              }
+            },
+            {
+              "__typename": "ReadyForReviewEvent",
+              "createdAt": "2026-11-05T21:45:00Z"
+            },
+            {
+              "__typename": "MergedEvent",
+              "createdAt": "2026-11-05T21:50:00Z"
+            },
+            {
+              "__typename": "ClosedEvent",
+              "createdAt": "2026-11-05T21:50:00Z"
+            }
+          ]
+        }
+      }
+    },
+    "p2": {
+      "pullRequest": {
+        "number": 2,
+        "url": "https://github.com/acme/demo/pull/2",
+        "title": "Demo PR 2 (left open)",
+        "state": "OPEN",
+        "isDraft": false,
+        "merged": false,
+        "mergedAt": null,
+        "closedAt": null,
+        "createdAt": "2026-11-05T22:15:00Z",
+        "updatedAt": "2026-11-05T22:15:00Z",
+        "author": {
+          "login": "acme-bot"
+        },
+        "baseRefName": "main",
+        "headRefOid": "ba0ca5d56156166d26ec6f9986b4d162367930ad",
+        "reviewDecision": null,
+        "mergeStateStatus": "CLEAN",
+        "mergeable": "MERGEABLE",
+        "isInMergeQueue": false,
+        "mergeCommit": null,
+        "mergeQueueEntry": null,
+        "reviewRequests": {
+          "nodes": []
+        },
+        "reviews": {
+          "totalCount": 0,
+          "nodes": []
+        },
+        "latestOpinionatedReviews": {
+          "nodes": []
+        },
+        "reviewThreads": {
+          "nodes": []
+        },
+        "commits": {
+          "nodes": [
+            {
+              "commit": {
+                "oid": "ba0ca5d56156166d26ec6f9986b4d162367930ad",
+                "committedDate": "2026-11-05T22:10:00Z",
+                "statusCheckRollup": {
+                  "state": "SUCCESS",
+                  "contexts": {
+                    "totalCount": 1,
+                    "nodes": [
+                      {
+                        "__typename": "CheckRun",
+                        "name": "check",
+                        "status": "COMPLETED",
+                        "conclusion": "SUCCESS"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "timelineItems": {
+          "nodes": [
+            {
+              "__typename": "PullRequestCommit",
+              "commit": {
+                "committedDate": "2026-11-05T22:10:00Z",
+                "oid": "ba0ca5d56156166d26ec6f9986b4d162367930ad"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+#!/bin/bash
+# Runs the commands on stdin for a lead's `check` agent: the disk is read-only, Rex and systemd are out of reach, and
+# with no profile set the Board refuses a write that names none (scripts/board). The network is open, for `gh`.
+exec bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /run/user --tmpfs /var/tmp --setenv TMPDIR /var/tmp \
+  --setenv XDG_CACHE_HOME /var/tmp --die-with-parent --unsetenv BOARD_PROFILE --unsetenv CLAUDE_CODE_SESSION_ID \
+  bash -c "$(cat)"

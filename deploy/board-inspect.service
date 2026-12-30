@@ -1,0 +1,15 @@
+[Unit]
+Description=Board inspector on this machine only (http://127.0.0.1:4174)
+After=local-board.service
+Wants=local-board.service
+
+[Service]
+WorkingDirectory=%h/work/orchestration-live
+# It has no login, so it gets no --allow-host: whoever reached it by another name would act as the director.
+ExecStart=%h/work/orchestration-live/scripts/board inspect --url http://127.0.0.1:4100/api/board --port 4174 --no-open
+Restart=on-failure
+RestartSec=3
+UMask=0077
+
+[Install]
+WantedBy=default.target
