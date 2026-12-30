@@ -241,12 +241,13 @@ It runs on Linux with systemd, as one user, from fixed places in that user's hom
   your own server on: `rex server install`.
 - Claude Code or Codex, signed in. The leads and workers are these. Antigravity (`agy`) can run workers too, once
   you add it to a level.
-- `gh`. Only pull requests and merges need its sign-in: `gh auth login`, to an account that can read the repos your
-  agents work on. Merging stacked PRs also takes `gh extension install github/gh-stack`.
+- [`gh`](https://github.com/cli/cli/blob/trunk/docs/install_linux.md) 2.48 or later (Ubuntu 24.04's own is older).
+  Only pull requests and merges need its sign-in: `gh auth login`, to an account that can push to your agents' repos.
+  Merging stacked PRs also takes `gh extension install github/gh-stack`.
 - [Tailscale](https://tailscale.com/download/linux), logged in, with MagicDNS and HTTPS certificates on in its admin
   console. It is how your phone reaches the app. If your tailnet has its own access rules, they must let your devices
   reach this machine on port 8443: if the app does not open, ask its admin.
-- The tools the scripts and Node need. On Ubuntu 24.04: `sudo apt install git curl jq bubblewrap sqlite3 rsync libatomic1 gh`.
+- The tools the scripts and Node need. On Ubuntu 24.04: `sudo apt install git curl jq bubblewrap sqlite3 rsync libatomic1`.
 
 ```sh
 git clone https://github.com/gal-leib/crewcall.git ~/work/orchestration && cd ~/work/orchestration   # this repo, or your fork
@@ -369,8 +370,8 @@ rex new default
 ~/work/orchestration-live/scripts/launch.sh lead shop-lead shop --cwd ~/work/shop --prompt "the goal"
 ```
 
-With Codex only, add `--runtime codex`. The first launch in a folder can wait at "Trust this folder?", with No selected,
-though `launch.sh` reports success: answer it in the lead's tab.
+With Codex only, add `--runtime codex`. The first launch in a folder can wait at "Trust this folder?" (Claude Code
+selects No), though `launch.sh` reports success: answer it in the lead's tab.
 
 From then on talk to that lead: it posts the tasks and starts the workers. To check the hooks, its `state log` says `listening:`. Mention it in a
 test post, and the log says `woke:` (Claude) or `queued:` (Codex).
