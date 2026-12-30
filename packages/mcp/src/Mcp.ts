@@ -40,6 +40,7 @@ import { Launches } from "@orchestration/agents/Launches"
 import { layerAs, LeadBoard } from "@orchestration/agents/LeadBoard"
 import * as Lead from "@orchestration/agents/LeadSteps"
 import * as Levels from "@orchestration/agents/Levels"
+import * as Programs from "@orchestration/agents/Programs"
 import type { Rex } from "@orchestration/agents/Rex"
 import { RepoChecks } from "@orchestration/agents/SubmitChecks"
 import * as WorkerPane from "@orchestration/agents/WorkerPane"
@@ -250,6 +251,11 @@ const launcherOf = (launching: Launching, endpoint: string, agent: Token): Lead.
       Effect.flatMap((env) => Allowances.read(env, of)),
       Effect.provide(launching)
     ),
+  installed: settings.pipe(
+    Effect.orDie,
+    Effect.map((env) => Programs.installed({ ...env, panePath: agent.path })),
+    Effect.provide(launching)
+  ),
   inspect: (root, worker) => WorkerPane.inspect(agent, root, worker).pipe(Effect.provide(launching)),
   follows: (earlier, next, profile) =>
     WorkerPane.follows(agent, earlier, next, profile).pipe(Effect.provide(launching)),

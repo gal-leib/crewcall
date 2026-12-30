@@ -33,6 +33,8 @@ afterAll(() => {
     else process.env[name] = value
 })
 Fs.mkdirSync(Path.join(home, ".claude/projects"), { recursive: true })
+Fs.mkdirSync(Path.join(home, ".local/bin"), { recursive: true })
+Fs.writeFileSync(Path.join(home, ".local/bin/claude"), "#!/bin/sh\n", { mode: 0o755 })
 Fs.mkdirSync(Path.join(home, ".config/orchestration"), { recursive: true })
 Fs.writeFileSync(
   Path.join(home, ".config/orchestration/levels.json"),

@@ -61,6 +61,7 @@ const submitted = (
     channel: Channel.make("proj"),
     levels: Levels.decode("{}").pipe(Effect.orDie),
     allowances: () => Effect.succeed(allowances),
+    installed: Effect.succeed({ claude: true, codex: true, antigravity: true }),
     inspect: () => Effect.succeedNone,
     follows: () => Effect.die("no follow-up"),
     launch: (worker) =>

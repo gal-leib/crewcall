@@ -76,6 +76,9 @@ beforeEach(async () => {
   process.env.CODEX_HOME = Path.join(dir, ".codex")
   Fs.mkdirSync(process.env.CODEX_HOME)
   Fs.mkdirSync(Path.join(dir, "work"))
+  Fs.mkdirSync(Path.join(dir, ".local/bin"), { recursive: true })
+  for (const command of ["claude", "codex", "agy"])
+    Fs.writeFileSync(Path.join(dir, ".local/bin", command), "#!/bin/sh\n", { mode: 0o755 })
   Fs.writeFileSync(
     Path.join(process.env.CODEX_HOME, "hooks.json"),
     JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: "command", command: "/x/scripts/wake.sh --hook" }] }] } })
@@ -680,6 +683,21 @@ describe("a step", () => {
     expect((await read(id)).replies.at(-1).text).toEndWith(
       "on Codex, normal: default model, medium effort. Claude has 5% left."
     )
+  }, 30000)
+
+  test("launch_worker checks installed programs on the lead's pane PATH, not the app's", async () => {
+    const paneBin = Path.join(dir, "pane-bin")
+    Fs.mkdirSync(paneBin, { recursive: true })
+    Fs.writeFileSync(Path.join(paneBin, "codex"), "#!/bin/sh\n", { mode: 0o755 })
+    Fs.rmSync(Path.join(dir, ".local/bin/claude"))
+    Fs.rmSync(Path.join(dir, ".local/bin/codex"))
+    const { token } = putToken(database, leadToken({ ...where(profile, board.url, true), path: paneBin }))
+    const id = await task()
+    await ownerStarts(id, null)
+    const args = { task: id, profile: `${channel}-worker`, part_of: "none", level: "normal" }
+    const launched = await call(token, "launch_worker", args)
+    expect(launched.isError).toBe(false)
+    expect(launched.text).toContain("on Codex")
   }, 30000)
 
   for (const hold of ["blocked", "waiting"]) {
