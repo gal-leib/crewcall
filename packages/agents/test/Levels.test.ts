@@ -187,4 +187,14 @@ test("a program not installed is passed over; none installed or a named missing 
   expect(await chosen(file("claude", "codex"), "hard", { byDirector: "antigravity" }, {}, { antigravity: false })).toBe(
     "Antigravity is not installed on this machine: change it in Settings."
   )
+  // Naming a model on an installed program succeeds even when an earlier entry in the level is missing.
+  const two = {
+    hard: {
+      models: [
+        { runtime: "claude", model: "sample-a" },
+        { runtime: "codex", model: "sample-b" }
+      ]
+    }
+  }
+  expect(await chosen(two, "hard", { model: "sample-b" }, {}, { claude: false })).toBe("codex sample-b high")
 })

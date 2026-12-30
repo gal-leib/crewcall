@@ -685,6 +685,21 @@ describe("a step", () => {
     )
   }, 30000)
 
+  test("launch_worker checks installed programs on the lead's pane PATH, not the app's", async () => {
+    const paneBin = Path.join(dir, "pane-bin")
+    Fs.mkdirSync(paneBin, { recursive: true })
+    Fs.writeFileSync(Path.join(paneBin, "codex"), "#!/bin/sh\n", { mode: 0o755 })
+    Fs.rmSync(Path.join(dir, ".local/bin/claude"))
+    Fs.rmSync(Path.join(dir, ".local/bin/codex"))
+    const { token } = putToken(database, leadToken({ ...where(profile, board.url, true), path: paneBin }))
+    const id = await task()
+    await ownerStarts(id, null)
+    const args = { task: id, profile: `${channel}-worker`, part_of: "none", level: "normal" }
+    const launched = await call(token, "launch_worker", args)
+    expect(launched.isError).toBe(false)
+    expect(launched.text).toContain("on Codex")
+  }, 30000)
+
   for (const hold of ["blocked", "waiting"]) {
     test(`launch_worker leaves a ${hold} park intact on bad CLI arguments and accepts a corrected retry`, async () => {
       const { token } = launch()

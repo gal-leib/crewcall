@@ -63,7 +63,7 @@ export const list = Effect.fnUntraced(function* (from: Homes & Pick<Settings, "p
         effect.pipe(
           Effect.tapError((error) => Effect.logWarning(`${runtime} did not list its models`, error)),
           Effect.orElseSucceed(() => ({ models: Option.none(), standard: Option.none() })),
-          Effect.map((models): Omit<Listed, "allowance" | "installed"> => ({ runtime, ...models }))
+          Effect.map((models): Omit<Listed, "allowance"> => ({ runtime, ...models }))
         )
     ),
     { concurrency: "unbounded" }

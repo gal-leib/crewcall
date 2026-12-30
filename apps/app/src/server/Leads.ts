@@ -221,7 +221,7 @@ export class Leads extends Context.Service<
           const on = installed(settings)
           const left = yield* Allowances.read(
             settings,
-            models.map(({ runtime }) => runtime).filter((runtime) => on[runtime])
+            models.map(({ runtime }) => runtime)
           )
           const { runtime, model, effort } = yield* Levels.choose(
             { ...levels, hard: { ...levels.hard, models } },

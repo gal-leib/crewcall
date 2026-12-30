@@ -81,12 +81,15 @@ export const choose = Effect.fnUntraced(function* (
     const names = Array.dedupe(models.map((one) => Action.runtimeName[one.runtime])).join(" and ")
     return yield* refuse(`${level} work runs on ${names} only, as the director set it`)
   }
-  if (!installed[runtime.value]) return yield* refuse(missing([runtime.value]))
   const entry = Array.findFirst(
     allowed,
     ({ model }) => Option.isNone(named.model) || Option.contains(model, named.model.value)
   )
   // None for a model that is not in the list, or the director's CLI that is not.
-  if (Option.isNone(entry)) return { runtime: runtime.value, model: named.model, effort }
-  return { ...entry.value, effort: Option.getOrElse(entry.value.effort, () => effort) }
+  const chosen = Option.match(entry, {
+    onNone: () => ({ runtime: runtime.value, model: named.model, effort }),
+    onSome: (one) => ({ ...one, effort: Option.getOrElse(one.effort, () => effort) })
+  })
+  if (!installed[chosen.runtime]) return yield* refuse(missing([chosen.runtime]))
+  return chosen
 })
