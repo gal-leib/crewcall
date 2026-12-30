@@ -1,4 +1,5 @@
 {
+  "attribution": { "sessionUrl": false },
   "hooks": {
     "PostToolUse": [
       {
