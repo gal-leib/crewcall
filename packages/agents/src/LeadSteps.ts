@@ -45,7 +45,7 @@ import type { LaunchError, RecordedWorker, WorkerLaunch } from "./Launch.ts"
 import { Launches, Lease } from "./Launches.ts"
 import { LeadBoard } from "./LeadBoard.ts"
 import * as Levels from "./Levels.ts"
-import { programs } from "./Programs.ts"
+import { type Installed, programs } from "./Programs.ts"
 import {
   BoardId,
   fromBoard,
@@ -1230,6 +1230,8 @@ export interface Launcher {
   readonly levels: Effect.Effect<Levels.Levels, LeadError>
   /** What is left of each program's allowance (`Allowances.read`). */
   readonly allowances: (of: ReadonlyArray<Action.Runtime>) => Effect.Effect<Allowances>
+  /** Which programs are installed on this machine (`Programs.installed`). */
+  readonly installed: Effect.Effect<Installed>
   /** The pane an earlier run of this start opened for the worker. */
   readonly inspect: (root: Domain.Message, worker: WorkerLaunch) => Effect.Effect<Option.Option<Pane>, LeadError>
   /** The closed launch of a finished task's worker that a follow-up resumes (`WorkerPane.follows`). */
@@ -1429,10 +1431,13 @@ const startOnce = Effect.fn("Lead.start")(function* (input: Start, launcher: Lau
     // An empty one, as a tool call may send for an option it leaves out, is none.
     model: nonBlank(input.model)
   }
+  const installed = yield* launcher.installed
   // A named one is not picked by what is left.
-  const picked = Levels.isNamed(choice) ? [] : levels[input.level].models.map(({ runtime }) => runtime)
+  const picked = Levels.isNamed(choice)
+    ? []
+    : levels[input.level].models.map(({ runtime }) => runtime).filter((runtime) => installed[runtime])
   const allowances = yield* launcher.allowances(picked)
-  const { runtime, model, effort } = yield* Levels.choose(levels, input.level, choice, allowances)
+  const { runtime, model, effort } = yield* Levels.choose(levels, input.level, choice, allowances, installed)
   if (Option.isSome(follows) && follows.value.runtime !== runtime)
     return yield* refuse(
       `#${follows.value.task}'s worker ran on ${runtimeName[follows.value.runtime]}: a follow-up resumes the same CLI`

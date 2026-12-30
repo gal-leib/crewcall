@@ -3,7 +3,7 @@ import * as Path from "node:path"
 import { Runtime } from "@orchestration/core/LaunchRecord"
 import type { Program as Listed } from "@orchestration/core/Levels"
 import * as Core from "@orchestration/core/Program"
-import { Effect, FileSystem, Option } from "effect"
+import { Effect, FileSystem, Option, Record } from "effect"
 import { ChildProcessSpawner } from "effect/process"
 import type { Settings } from "./Launch.ts"
 import type { Homes, Program } from "./Program.ts"
@@ -15,6 +15,14 @@ import { LeadError } from "./StepInputs.ts"
 
 export const programs: Readonly<Record<Runtime, Program>> = { claude, codex, antigravity }
 
+export type Installed = Readonly<Record<Runtime, boolean>>
+
+// Where they install themselves, first as in a lead's PATH; the app's has none.
+const pathOf = (from: Homes & Pick<Settings, "panePath">) => `${Path.join(from.home, ".local/bin")}:${from.panePath}`
+
+export const installed = (from: Homes & Pick<Settings, "panePath">): Installed =>
+  Record.map(Core.programs, ({ command }) => Bun.which(command, { PATH: pathOf(from) }) !== null)
+
 /** What a program's own command says, as `args` ask it. */
 export const ask = Effect.fnUntraced(function* (
   runtime: Runtime,
@@ -22,8 +30,7 @@ export const ask = Effect.fnUntraced(function* (
   from: Homes & Pick<Settings, "panePath">
 ) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner
-  // Where they install themselves, first as in a lead's PATH; the app's has none.
-  const PATH = `${Path.join(from.home, ".local/bin")}:${from.panePath}`
+  const PATH = pathOf(from)
   const { out } = yield* runWithError(
     spawner,
     Core.programs[runtime].command,
@@ -56,7 +63,7 @@ export const list = Effect.fnUntraced(function* (from: Homes & Pick<Settings, "p
         effect.pipe(
           Effect.tapError((error) => Effect.logWarning(`${runtime} did not list its models`, error)),
           Effect.orElseSucceed(() => ({ models: Option.none(), standard: Option.none() })),
-          Effect.map((models): Omit<Listed, "allowance"> => ({ runtime, ...models }))
+          Effect.map((models): Omit<Listed, "allowance" | "installed"> => ({ runtime, ...models }))
         )
     ),
     { concurrency: "unbounded" }

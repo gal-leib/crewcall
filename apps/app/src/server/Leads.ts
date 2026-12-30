@@ -20,7 +20,7 @@ import {
 import { projectOf } from "@orchestration/agents/LaunchArgs"
 import { LeadBoard } from "@orchestration/agents/LeadBoard"
 import * as Levels from "@orchestration/agents/Levels"
-import { programs } from "@orchestration/agents/Programs"
+import { installed, programs } from "@orchestration/agents/Programs"
 import { isBusy, isEnded, isRoot, processStateOf, Rex, statusRecordsOf } from "@orchestration/agents/Rex"
 import { Board, Labels, Pr } from "@orchestration/core"
 import { BoardError } from "@orchestration/core/BoardError"
@@ -218,15 +218,17 @@ export class Leads extends Context.Service<
           if (models.length === 0)
             return yield* refuse("Your Hard list has no program that can lead: add one under Settings.")
           const settings = { ...env, panePath: yield* newPanePath }
+          const on = installed(settings)
           const left = yield* Allowances.read(
             settings,
-            models.map(({ runtime }) => runtime)
+            models.map(({ runtime }) => runtime).filter((runtime) => on[runtime])
           )
           const { runtime, model, effort } = yield* Levels.choose(
             { ...levels, hard: { ...levels.hard, models } },
             "hard",
             { byDirector: Option.none(), byLead: Option.none(), model: Option.none() },
-            left
+            left,
+            on
           )
           const named = yield* Schema.decodeEffect(Channel)(channel)
           const request = Request.cases.Lead.make({

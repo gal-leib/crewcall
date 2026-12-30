@@ -302,24 +302,28 @@ const WhatIsLeft = (h: H, programs: ReadonlyArray<Program>) =>
     .children(
       h.h3.children("What is left"),
       h.ol.class("rows left").children(
-        programs.map(({ runtime, allowance }) =>
+        programs.map(({ runtime, allowance, installed }) =>
           h.li.key(runtime).children(
             h.span.children(runtimeName[runtime]),
-            Option.match(allowance, {
-              onNone: () => h.span.class("by quiet").children("Not known"),
-              onSome: (one) => {
-                const window = Option.getOrElse(nearlyUsed(one), () => one.week)
-                const at = DateTime.formatIso(window.resets)
-                return [
-                  h.strong.children(`${Math.round(window.left)}% of its ${window === one.week ? "week" : "5 hours"}`),
-                  h.span
-                    .class("by quiet")
-                    .children(
-                      `resets ${weekdayOf(window.resets.epochMilliseconds, defaultTimeZone)} ${timeOf(at, defaultTimeZone)}`
-                    )
-                ]
-              }
-            })
+            !installed
+              ? h.span.class("by quiet").children("Not installed")
+              : Option.match(allowance, {
+                  onNone: () => h.span.class("by quiet").children("Not known"),
+                  onSome: (one) => {
+                    const window = Option.getOrElse(nearlyUsed(one), () => one.week)
+                    const at = DateTime.formatIso(window.resets)
+                    return [
+                      h.strong.children(
+                        `${Math.round(window.left)}% of its ${window === one.week ? "week" : "5 hours"}`
+                      ),
+                      h.span
+                        .class("by quiet")
+                        .children(
+                          `resets ${weekdayOf(window.resets.epochMilliseconds, defaultTimeZone)} ${timeOf(at, defaultTimeZone)}`
+                        )
+                    ]
+                  }
+                })
           )
         )
       )

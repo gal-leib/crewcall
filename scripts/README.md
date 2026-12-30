@@ -365,7 +365,7 @@ rex new default
 ~/work/orchestration-live/scripts/launch.sh lead shop-lead shop --cwd ~/work/shop --prompt "the goal"
 ```
 
-With Codex only, add `--runtime codex`, and take Claude off every level in the app's Settings.
+With Codex only, add `--runtime codex`.
 
 From then on talk to that lead: it posts the tasks and starts the workers. To check the hooks, its `state log` says `listening:`. Mention it in a
 test post, and the log says `woke:` (Claude) or `queued:` (Codex).

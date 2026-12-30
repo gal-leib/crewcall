@@ -47,7 +47,10 @@ export class Models extends Context.Service<
           levels,
           save: readOnly ? () => refuse("this copy only reads.") : save,
           programs: Effect.all([Allowances.read(env, Runtime.literals), Programs.list(env)], { concurrency: 2 }).pipe(
-            Effect.map(([left, listed]) => listed.map((one) => ({ ...one, allowance: left[one.runtime] }))),
+            Effect.map(([left, listed]) => {
+              const on = Programs.installed(env)
+              return listed.map((one) => ({ ...one, allowance: left[one.runtime], installed: on[one.runtime] }))
+            }),
             Effect.provide(context)
           )
         })
@@ -79,7 +82,8 @@ const sampleProgram = (
     hours: Option.none()
   }),
   models: Option.some(names.map((name) => ({ id: name.toLowerCase(), name, efforts: Levels.Effort.literals }))),
-  standard: Option.map(Array.head(names), (name) => name.toLowerCase())
+  standard: Option.map(Array.head(names), (name) => name.toLowerCase()),
+  installed: true
 })
 const samplePrograms = [
   sampleProgram("claude", ["Alder", "Birch", "Cedar", "Elm", "Fir", "Hazel"], 41),

@@ -62,7 +62,8 @@ export const Program = Schema.Struct({
   runtime: Runtime,
   models: Schema.OptionFromNullOr(Schema.Array(Model)),
   standard: Schema.OptionFromNullOr(Schema.String),
-  allowance: Schema.OptionFromNullOr(Allowance)
+  allowance: Schema.OptionFromNullOr(Allowance),
+  installed: Schema.Boolean
 })
 export type Program = typeof Program.Type
 

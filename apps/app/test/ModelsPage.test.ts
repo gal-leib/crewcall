@@ -30,9 +30,10 @@ const programs: ReadonlyArray<Program> = [
       ...["c", "d", "e", "f"].map((id) => model(id, ["medium"]))
     ]),
     standard: Option.some("c"),
-    allowance: Option.none()
+    allowance: Option.none(),
+    installed: true
   },
-  { runtime: "codex", models: Option.none(), standard: Option.none(), allowance: Option.none() }
+  { runtime: "codex", models: Option.none(), standard: Option.none(), allowance: Option.none(), installed: false }
 ]
 
 const scene = Effect.map(HtmlScene.make(ModelsPage, {}), (s) => s.given((model) => model, { levels, programs }))
@@ -136,7 +137,11 @@ test("what is left: the week, or the window nearly used up, and a program with n
       )
     s.given((model) => model, { levels, programs: withAllowance(60) })
     s.expect(Locator.text("42% of its week")).toExist()
-    s.expect(Locator.text("Not known")).toExist()
-    s.given((model) => model, { levels, programs: withAllowance(4) })
+    s.expect(Locator.text("Not installed")).toExist()
+    s.given((model) => model, {
+      levels,
+      programs: withAllowance(4).map((one) => (one.runtime === "codex" ? { ...one, installed: true } : one))
+    })
     s.expect(Locator.text("4% of its 5 hours")).toExist()
+    s.expect(Locator.text("Not known")).toExist()
   }).pipe(Effect.scoped, Effect.runSync))

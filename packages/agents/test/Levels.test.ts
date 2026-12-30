@@ -4,11 +4,14 @@ import type { Runtime } from "@orchestration/core/LaunchRecord"
 import { DateTime, Effect, Option, Result } from "effect"
 import * as Levels from "../src/Levels.ts"
 
+const allInstalled: Record<Runtime, boolean> = { claude: true, codex: true, antigravity: true }
+
 const chosen = (
   file: unknown,
   level: Levels.Level,
   named: { byLead?: Runtime; byDirector?: Runtime; model?: string } = {},
-  allowances: Partial<Record<Runtime, Allowance.Allowance>> = {}
+  allowances: Partial<Record<Runtime, Allowance.Allowance>> = {},
+  installed: Partial<Record<Runtime, boolean>> = {}
 ) =>
   Levels.decode(JSON.stringify(file)).pipe(
     Effect.flatMap((levels) =>
@@ -24,7 +27,8 @@ const chosen = (
           claude: Option.fromUndefinedOr(allowances.claude),
           codex: Option.fromUndefinedOr(allowances.codex),
           antigravity: Option.fromUndefinedOr(allowances.antigravity)
-        }
+        },
+        { ...allInstalled, ...installed }
       )
     ),
     Effect.map(({ runtime, model, effort }) => [runtime, Option.getOrElse(model, () => "default"), effort].join(" ")),
@@ -140,4 +144,47 @@ test("Antigravity with no number, as when it is missing or signed out, comes aft
   )
   // Claude's and Codex's number may only be not written yet: their place stays.
   expect(await chosen(file("claude", "codex"), "hard", {}, { codex: left(90, 50) })).toBe("claude default high")
+})
+
+test("a program not installed is passed over; none installed or a named missing one is refused", async () => {
+  const file = (...list: ReadonlyArray<Runtime>) => ({ hard: { models: list.map((runtime) => ({ runtime })) } })
+  const wasting = { claude: left(90, 10), codex: left(90, 10), antigravity: left(90, 10) }
+
+  // Passed over regardless of allowance, the same for Claude, Codex and Antigravity.
+  expect(await chosen(file("claude", "codex"), "hard", {}, wasting, { claude: false })).toBe("codex default high")
+  expect(await chosen(file("codex", "claude"), "hard", {}, wasting, { codex: false })).toBe("claude default high")
+  expect(await chosen(file("antigravity", "codex"), "hard", {}, wasting, { antigravity: false })).toBe(
+    "codex default high"
+  )
+
+  // None of the level's programs installed: refuses with which are missing and Settings.
+  expect(await chosen(file("claude"), "hard", {}, {}, { claude: false })).toBe(
+    "Claude is not installed on this machine: change it in Settings."
+  )
+  expect(await chosen(file("claude", "codex"), "hard", {}, {}, { claude: false, codex: false })).toBe(
+    "Claude and Codex are not installed on this machine: change it in Settings."
+  )
+  expect(
+    await chosen(
+      file("claude", "codex", "antigravity"),
+      "hard",
+      {},
+      {},
+      { claude: false, codex: false, antigravity: false }
+    )
+  ).toBe("Claude, Codex and Antigravity are not installed on this machine: change it in Settings.")
+
+  // Named outright by lead or director: refused the same way, never swapped.
+  expect(await chosen(file("claude", "codex"), "hard", { byLead: "claude" }, {}, { claude: false })).toBe(
+    "Claude is not installed on this machine: change it in Settings."
+  )
+  expect(await chosen(file("claude", "codex"), "hard", { byDirector: "claude" }, {}, { claude: false })).toBe(
+    "Claude is not installed on this machine: change it in Settings."
+  )
+  expect(await chosen(file("claude"), "hard", { byDirector: "codex" }, {}, { codex: false })).toBe(
+    "Codex is not installed on this machine: change it in Settings."
+  )
+  expect(await chosen(file("claude", "codex"), "hard", { byDirector: "antigravity" }, {}, { antigravity: false })).toBe(
+    "Antigravity is not installed on this machine: change it in Settings."
+  )
 })

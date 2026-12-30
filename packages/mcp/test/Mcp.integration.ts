@@ -76,6 +76,9 @@ beforeEach(async () => {
   process.env.CODEX_HOME = Path.join(dir, ".codex")
   Fs.mkdirSync(process.env.CODEX_HOME)
   Fs.mkdirSync(Path.join(dir, "work"))
+  Fs.mkdirSync(Path.join(dir, ".local/bin"), { recursive: true })
+  for (const command of ["claude", "codex", "agy"])
+    Fs.writeFileSync(Path.join(dir, ".local/bin", command), "#!/bin/sh\n", { mode: 0o755 })
   Fs.writeFileSync(
     Path.join(process.env.CODEX_HOME, "hooks.json"),
     JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: "command", command: "/x/scripts/wake.sh --hook" }] }] } })

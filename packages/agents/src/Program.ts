@@ -105,7 +105,7 @@ interface Lister {
   readonly read: (
     out: string,
     set: Option.Option<string>
-  ) => Effect.Effect<Omit<Listed, "runtime" | "allowance">, Schema.SchemaError>
+  ) => Effect.Effect<Omit<Listed, "runtime" | "allowance" | "installed">, Schema.SchemaError>
 }
 
 /** How much of a window of the allowance is used. */
