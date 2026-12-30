@@ -1128,7 +1128,7 @@ export const noteText = Effect.fnUntraced(function* (file: string, notes?: strin
 
 export const NoteInput = Schema.Struct({
   file: Words.annotate({
-    description: "the whole note: markdown with one json#owner-note@2 block, or the block's JSON"
+    description: "the whole note's text, not a path: markdown with one json#owner-note@2 block, or the block's JSON"
   }),
   notes: Schema.optionalKey(
     Schema.String.annotate({ description: "with a note given as JSON: the ## Lead notes below the block (markdown)" })

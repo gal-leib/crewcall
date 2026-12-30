@@ -241,11 +241,12 @@ It runs on Linux with systemd, as one user, from fixed places in that user's hom
   your own server on: `rex server install`.
 - Claude Code or Codex, signed in. The leads and workers are these. Antigravity (`agy`) can run workers too, once
   you add it to a level.
-- `gh`, logged in (`gh auth login`) to an account that can read this repo and the ones your agents work on. Merging
-  stacked PRs also takes `gh extension install github/gh-stack`.
+- `gh`. Only pull requests and merges need its sign-in: `gh auth login`, to an account that can read the repos your
+  agents work on. Merging stacked PRs also takes `gh extension install github/gh-stack`.
 - [Tailscale](https://tailscale.com/download/linux), logged in, with MagicDNS and HTTPS certificates on in its admin
-  console. It is how your phone reaches the app.
-- `git`, `curl`, `jq`, `bwrap` (bubblewrap), `sqlite3`, `rsync`, `flock`, `unzip`, and the library Node needs (`libatomic1` on Debian and Ubuntu).
+  console. It is how your phone reaches the app. If your tailnet has its own access rules, they must let your devices
+  reach this machine on port 8443: if the app does not open, ask its admin.
+- The tools the scripts and Node need. On Ubuntu 24.04: `sudo apt install git curl jq bubblewrap sqlite3 rsync libatomic1 gh`.
 
 ```sh
 git clone https://github.com/gal-leib/crewcall.git ~/work/orchestration && cd ~/work/orchestration   # this repo, or your fork
@@ -263,8 +264,11 @@ systemctl --user enable --now local-board board-watcher board-inspect board-back
 mkdir -p ~/.agents/skills ~/.claude/skills
 ln -s ~/work/orchestration/skills/orchestrator ~/.agents/skills/orchestrator      # Codex reads it here
 ln -s ../../.agents/skills/orchestrator ~/.claude/skills/orchestrator
-npx -y skills add vercel/board --skill board -g       # last: it asks which agents, and to confirm
+mise x node@lts -- npx -y skills add vercel/board --skill board -g   # last: it asks questions
 ```
+
+The last command asks which agents, then shows a security scan of the skill (Snyk rates it medium risk) and asks whether
+to go on, with No selected. That is your call: No cancels the install.
 
 `deploy.sh` also makes `board` and `vb` in `~/.local/bin` links to its own, and adds a block to Rex's `init.lua`, so that
 Rex restores the agents' panes. It always builds `origin/main`, and `lead.sh land` lands PRs of the repo `origin` names,
@@ -365,7 +369,8 @@ rex new default
 ~/work/orchestration-live/scripts/launch.sh lead shop-lead shop --cwd ~/work/shop --prompt "the goal"
 ```
 
-With Codex only, add `--runtime codex`.
+With Codex only, add `--runtime codex`. The first launch in a folder can wait at "Trust this folder?", with No selected,
+though `launch.sh` reports success: answer it in the lead's tab.
 
 From then on talk to that lead: it posts the tasks and starts the workers. To check the hooks, its `state log` says `listening:`. Mention it in a
 test post, and the log says `woke:` (Claude) or `queued:` (Codex).
@@ -375,7 +380,7 @@ test post, and the log says `woke:` (Claude) or `queued:` (Codex).
 - **Make one** in the app: Projects, New project. It starts a lead on the Hard list. The folders are your home and the
   repos an agent was started in before: the first lead in another repo starts with `launch.sh lead`, as above. Pick a
   repo when you can: with your home, a Codex lead and its Codex workers can write to nearly all your files. If the lead
-  does not start, its project page says why: its tab may ask whether to trust the folder.
+  does not start, its project page says why.
 - **Stop or start its lead**, or **close it**, on its page. Close stops the lead and its workers at once, even mid-turn.
   Tasks stay as they are, its cards leave Today, and Projects opens it again.
 
