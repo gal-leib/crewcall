@@ -63,7 +63,7 @@ launch.sh close  1234             # its session stays resumable
   - Codex: its folder and all in it, `/tmp`, the `~/work/*-worktrees` there were at its launch, and `~/.config/board`. A
     lead also writes its workers' settings, their tokens and the state database.
   - Antigravity: a folder of its own, `/tmp` and those worktrees, whatever `--cwd` says.
-  - Resume a Codex or Antigravity agent after a repo's first checkout, to add its worktrees.
+  - Resume a Codex agent after a repo's first checkout, to add its worktrees.
 - A resumed Claude agent reads changed standing lines only after its next compaction.
 - `make_checkout` puts worktrees in `~/work/<repo>-worktrees/<task>-<what>`. Completing the task removes the clean ones.
   One its worker's open pane kept goes when `close_worker` closes the pane, not `launch.sh close`; both steps say which

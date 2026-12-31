@@ -210,35 +210,36 @@ test("Ctrl-C stops the run, not the worker, and drops its message", async () => 
   expect(messages()[1]).not.toContain("HANG")
 }, 60000)
 
-test("after a refused step the worker is told to ask its lead, once; refused again, the task is held on a question", async () => {
-  await claimOnDisk()
+test("after a refused step the worker is told to ask its lead, once; refused again, the lead is told on the task", async () => {
   Fs.writeFileSync(Path.join(root, "bin/agy"), AGY.replace("*REFUSE*", "*REFUSE*|*refused*"))
   start("--", "REFUSE this")
   await runsBecome(2)
   expect(messages()[1]).toContain("A step of yours was refused (command)")
   expect(messages()[1]).toContain("ask_lead")
+  expect(messages()[1]).toContain(
+    "Only a write in a checkout you made in that same run may be done again: it is allowed from now on."
+  )
   await until("it listens", listening)
   expect(runs()).toHaveLength(2)
   expect(kept()).toBe(false)
-  expect(await readTask()).toMatchObject({
-    state: "blocked",
-    blocked: { kind: "question", reason: expect.stringContaining("command") }
-  })
+  const [text, ...rest] = await said()
+  expect(rest).toEqual([])
+  expect(text).toMatch(/^@\[.*\+agy-lead\] Antigravity refused a step \(command\), and my run ended\./)
+  expect((await readTask()).state).toBe("claimed")
 }, 60000)
 
-test("after a refused step, stopping without asking the lead still holds the claimed task on a question", async () => {
-  await claimOnDisk()
+test("after a refused step, stopping without asking the lead still tells the lead on the task", async () => {
   start("--", "REFUSE this")
   await runsBecome(2)
   await until("it listens", listening)
   expect(runs()).toHaveLength(2)
-  expect(await readTask()).toMatchObject({
-    state: "blocked",
-    blocked: { kind: "question", reason: expect.stringContaining("command") }
-  })
+  const [text, ...rest] = await said()
+  expect(rest).toEqual([])
+  expect(text).toMatch(/^@\[.*\+agy-lead\] Antigravity refused a step \(command\), and my run ended\./)
+  expect((await readTask()).state).toBe("claimed")
 }, 60000)
 
-test("after a refused step, a worker that holds the task itself keeps its own question", async () => {
+test("after a refused step, a worker that holds the task itself is not reported again", async () => {
   await claimOnDisk()
   const ask = AGY.replace(
     "*FAIL*)",
@@ -252,15 +253,29 @@ test("after a refused step, a worker that holds the task itself keeps its own qu
     state: "blocked",
     blocked: { kind: "question", reason: "May I run it?" }
   })
+  expect(await said()).toEqual([])
 }, 60000)
 
-test("after a refused step, if holding the task fails, the lead is still mentioned on the task", async () => {
+test("a post its lead makes while the refused worker's second run is on starts a run", async () => {
+  const slow = AGY.replace("*REFUSE*)", `*refused*) sleep 2; end '{"status":"SUCCESS"}' ;;\n  *REFUSE*)`)
+  Fs.writeFileSync(Path.join(root, "bin/agy"), slow)
+  start("--", "REFUSE this")
+  await runsBecome(2)
+  await sleep(300)
+  await post("Skip that command, use the other script")
+  await runsBecome(3)
+  expect(messages()[2]).toContain("> Skip that command, use the other script")
+}, 60000)
+
+test("a refused worker that goes on, says it waits for CI and ends its run keeps its claim", async () => {
+  const waits = `*refused*) "${process.execPath}" "${BOARD_CLI}" reply "${task}" "I did the rest another way; PR open, waiting for CI" --as "${worker}" --json >/dev/null; end '{"status":"SUCCESS"}' ;;\n  *REFUSE*)`
+  Fs.writeFileSync(Path.join(root, "bin/agy"), AGY.replace("*REFUSE*)", waits))
   start("--", "REFUSE this")
   await runsBecome(2)
   await until("it listens", listening)
-  const [text] = await said()
-  expect(text).toMatch(
-    /^@\[.*\+agy-lead\] Antigravity refused a step \(command\), stopped without asking, and could not hold the task:/
+  expect(await readTask()).toMatchObject({ state: "claimed", blocked: null })
+  expect((await said()).some((text) => /^@\[.*\+agy-lead\] Antigravity refused a step \(command\)/.test(text))).toBe(
+    true
   )
 }, 60000)
 
@@ -280,20 +295,6 @@ test("each run refreshes settings.json from the current worktrees folders", asyn
   const allow = allowIn(settings)
   expect(allow).toContain(`write_file(${fresh})`)
   expect(allow).toContain(`write_file(${Path.join(root, "work/teapots/.git/objects")})`)
-}, 60000)
-
-test("a worktrees folder created during a refused run is in settings.json for the next run", async () => {
-  await claimOnDisk()
-  const fresh = Path.join(root, "work/parcels-worktrees")
-  const makeThenRefuse = AGY.replace(
-    `*REFUSE*) end '{"status":"SUCCESS","denied_actions":[{"action":"command"}]}' ;;`,
-    `*REFUSE*) mkdir -p "${fresh}"; end '{"status":"SUCCESS","denied_actions":[{"action":"write_file"}]}' ;;`
-  )
-  Fs.writeFileSync(Path.join(root, "bin/agy"), makeThenRefuse)
-  start("--", "REFUSE this")
-  await runsBecome(2)
-  await until("it listens", listening)
-  expect(allowIn(filesIn(dir()).settings)).toContain(`write_file(${fresh})`)
 }, 60000)
 
 test("a message longer than an argument may be is cut, and says so", async () => {

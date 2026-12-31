@@ -7,7 +7,6 @@ import * as Path from "node:path"
 import { BunServices } from "@effect/platform-bun"
 import * as Allowances from "@orchestration/agents/Allowances"
 import { atomicWriter } from "@orchestration/agents/AtomicWrite"
-import { boardCli, Claims } from "@orchestration/agents/Claims"
 import { Endpoint, SCRIPTS, settings } from "@orchestration/agents/Launch"
 import { flag, worktreesIn } from "@orchestration/agents/Program"
 import { filesIn, mcpFile, Pane, settingsFile } from "@orchestration/agents/programs/antigravity"
@@ -63,7 +62,8 @@ type Line = typeof Line.Type
 
 const refusedWords = (actions: ReadonlyArray<string>) =>
   `A step of yours was refused (${actions.join(", ")}), and nobody can approve it here. Do not do the same another way. ` +
-  "Say with ask_lead what you wanted to do and why, and go on with what does not need it."
+  "Say with ask_lead what you wanted to do and why, and go on with what does not need it. " +
+  "Only a write in a checkout you made in that same run may be done again: it is allowed from now on."
 const HALFWAY = "You were stopped halfway through this message. See what is done already, then finish it:"
 const TYPED = "From the director, typed in your pane:"
 // A wake that came in the same moment is dropped for the line, though the Board has it as heard.
@@ -106,8 +106,6 @@ const worker = Effect.fnUntraced(function* (
   const { launches } = yield* State
   const env = yield* settings
   const profile = yield* ownProfile
-  const cli = yield* boardCli
-  const claims = Claims.make(spawner, cli, profile, Option.some(env.board))
   const block = yield* Config.schema(LaunchRecord.Pane, "REX_BLOCK")
   const files = filesIn(dir)
   const pane = yield* fs.readFileString(files.pane).pipe(Effect.flatMap(Schema.decodeEffect(Pane)))
@@ -209,21 +207,20 @@ const worker = Effect.fnUntraced(function* (
     (effect) => Effect.isSuccess(effect)
   )
 
-  const holdRefused = Effect.fnUntraced(function* (actions: ReadonlyArray<string>) {
-    const thread = yield* Effect.result(board.thread(pane.task))
-    if (Result.isFailure(thread))
-      return yield* say(`Could not check #${pane.task} after refusal: ${thread.failure.message}\n`)
-    const claimed = Option.exists(
-      Option.fromNullishOr(thread.success.message.task),
-      (task) => Domain.isClaimed(task) && Domain.claimedBy(task, profile)
+  /** Tells its lead that its run ended on a refusal, while it still holds the task: a post starts its next run. */
+  const tellRefused = Effect.fnUntraced(function* (actions: ReadonlyArray<string>) {
+    const claimed = yield* board.thread(pane.task).pipe(
+      Effect.map(({ message }) =>
+        Option.exists(
+          Option.fromNullishOr(message.task),
+          (task) => Domain.isClaimed(task) && Domain.claimedBy(task, profile)
+        )
+      ),
+      Effect.orElseSucceed(() => true)
     )
     if (!claimed) return
-    const list = Array.dedupe(actions).join(", ")
-    const reason = `Refused step (${list}); the worker stopped without asking its lead.`
-    const held = yield* Effect.result(claims.block(pane.task, Domain.Hold.cases.Question.make({ words: reason })))
-    if (Result.isSuccess(held)) return yield* say(`${reason} Held the task on a question for the lead.\n`)
     const now = yield* DateTime.now
-    const words = `Antigravity refused a step (${list}), stopped without asking, and could not hold the task: ${held.failure.message}.`
+    const words = `Antigravity refused a step (${Array.dedupe(actions).join(", ")}), and my run ended. Your answer here starts the next one.`
     yield* tell(words, "refused", block, DateTime.formatIso(now))
   })
 
@@ -390,7 +387,7 @@ const worker = Effect.fnUntraced(function* (
     if (Option.isSome(refused)) {
       const actions = [...refused.value, ...end.success]
       refused = Option.none()
-      if (!stopped) yield* holdRefused(actions)
+      if (!stopped) yield* tellRefused(actions)
     }
     message = aside
     aside = Option.none()

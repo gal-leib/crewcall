@@ -9,7 +9,7 @@ import { BoardId, Channel } from "@orchestration/core/Ids"
 import { Agent } from "@orchestration/core/LaunchRecord"
 import { Effort } from "@orchestration/core/Levels"
 import { Array, type Duration, Effect, FileSystem, Option, Record, Schema } from "effect"
-import { Begin, flag, hours, jsonText, Percent, type Program, skillsOf, week, worktreesIn } from "../Program.ts"
+import { Begin, flag, hours, jsonText, Percent, type Program, skillsOf, week } from "../Program.ts"
 
 /** An agent's files, in its folder. */
 export const filesIn = (dir: string) => {
@@ -162,11 +162,9 @@ export const antigravity: Program = {
     const fs = yield* FileSystem.FileSystem
     const dir = antigravity.folder(agent.profile, places)
     const files = filesIn(dir)
-    const worktrees = yield* worktreesIn(places.home)
     yield* Effect.forEach([files.work, Path.dirname(files.mcp)], (path) =>
       fs.makeDirectory(path, { recursive: true, mode: 0o700 }).pipe(Effect.ignore)
     )
-    yield* write(files.settings, settingsFile(dir, places.home, worktrees))
     yield* write(files.standing, `${standing}${LINES}`)
     yield* write(files.pane, paneFile({ ...mcp, task: agent.task, channel: agent.channel, tools }))
     const session = Begin.match(begin, { New: () => Option.none(), Resume: ({ session }) => Option.some(session) })
