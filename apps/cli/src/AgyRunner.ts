@@ -8,8 +8,8 @@ import { BunServices } from "@effect/platform-bun"
 import * as Allowances from "@orchestration/agents/Allowances"
 import { atomicWriter } from "@orchestration/agents/AtomicWrite"
 import { Endpoint, SCRIPTS, settings } from "@orchestration/agents/Launch"
-import { flag } from "@orchestration/agents/Program"
-import { filesIn, mcpFile, Pane } from "@orchestration/agents/programs/antigravity"
+import { flag, worktreesIn } from "@orchestration/agents/Program"
+import { filesIn, mcpFile, Pane, settingsFile } from "@orchestration/agents/programs/antigravity"
 import { run } from "@orchestration/agents/Run"
 import { LeadError } from "@orchestration/agents/StepInputs"
 import { Board, Domain, Labels, Time, Wake } from "@orchestration/core"
@@ -62,7 +62,8 @@ type Line = typeof Line.Type
 
 const refusedWords = (actions: ReadonlyArray<string>) =>
   `A step of yours was refused (${actions.join(", ")}), and nobody can approve it here. Do not do the same another way. ` +
-  "Say with ask_lead what you wanted to do and why, and go on with what does not need it."
+  "Say with ask_lead what you wanted to do and why, and go on with what does not need it. " +
+  "Only a write in a checkout you made in that same run may be done again: it is allowed from now on."
 const HALFWAY = "You were stopped halfway through this message. See what is done already, then finish it:"
 const TYPED = "From the director, typed in your pane:"
 // A wake that came in the same moment is dropped for the line, though the Board has it as heard.
@@ -148,6 +149,10 @@ const worker = Effect.fnUntraced(function* (
     silent = up
     if (!up) return yield* new LeadError({ message: "the Board app does not answer" })
     if (stopped) return []
+    const worktrees = yield* worktreesIn(env.home)
+    yield* atomicWriter(fs)(files.settings, settingsFile(dir, env.home, worktrees), 0o600).pipe(
+      Effect.mapError((cause) => new LeadError({ message: `could not write ${files.settings}: ${cause.message}` }))
+    )
     const long = message.length > LONGEST
     if (long) yield* say(`(Too long for one message: only its first ${LONGEST} characters are sent.)\n`)
     const handle = yield* spawner
@@ -201,6 +206,23 @@ const worker = Effect.fnUntraced(function* (
     },
     (effect) => Effect.isSuccess(effect)
   )
+
+  /** Tells its lead that its run ended on a refusal, while it still holds the task: a post starts its next run. */
+  const tellRefused = Effect.fnUntraced(function* (actions: ReadonlyArray<string>) {
+    const claimed = yield* board.thread(pane.task).pipe(
+      Effect.map(({ message }) =>
+        Option.exists(
+          Option.fromNullishOr(message.task),
+          (task) => Domain.isClaimed(task) && Domain.claimedBy(task, profile)
+        )
+      ),
+      Effect.orElseSucceed(() => true)
+    )
+    if (!claimed) return
+    const now = yield* DateTime.now
+    const words = `Antigravity refused a step (${Array.dedupe(actions).join(", ")}), and my run ended. Your answer here starts the next one.`
+    yield* tell(words, "refused", block, DateTime.formatIso(now))
+  })
 
   /** Its allowance as read now, and in it the window that is used up; none when there is no number. */
   const allowance = Effect.gen(function* () {
@@ -314,7 +336,7 @@ const worker = Effect.fnUntraced(function* (
   let halfway = Option.isSome(left)
   let failed = false
   let soon = false
-  let told = false
+  let refused = Option.none<Array.NonEmptyReadonlyArray<string>>()
   /** A failed message that waits until its held task is given back, while news has a run of its own. */
   let aside = Option.none<string>()
   while (true) {
@@ -343,7 +365,6 @@ const worker = Effect.fnUntraced(function* (
     soon = false
     halfway = failed
     if (Result.isFailure(end)) {
-      told = false
       message = Option.some(whole)
       aside = Option.none()
       yield* say(`Antigravity stopped: ${end.failure.message}\n`)
@@ -358,10 +379,17 @@ const worker = Effect.fnUntraced(function* (
       }
       continue
     }
-    // Once: a worker refused again waits for news, instead of paying for the same refusal over and over.
-    told = !told && end.success.length > 0
-    message = told ? Option.some(refusedWords(end.success)) : aside
-    if (told) continue
+    if (!stopped && Option.isNone(refused) && Array.isReadonlyArrayNonEmpty(end.success)) {
+      refused = Option.some(end.success)
+      message = Option.some(refusedWords(end.success))
+      continue
+    }
+    if (Option.isSome(refused)) {
+      const actions = [...refused.value, ...end.success]
+      refused = Option.none()
+      if (!stopped) yield* tellRefused(actions)
+    }
+    message = aside
     aside = Option.none()
     failed = halfway = Option.isSome(message)
     if (Option.isSome(message)) yield* keep(message.value)

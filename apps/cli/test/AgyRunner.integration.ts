@@ -7,9 +7,11 @@ import { afterEach, beforeEach, expect, test } from "bun:test"
 import * as Fs from "node:fs"
 import * as Os from "node:os"
 import * as Path from "node:path"
+import { BOARD_CLI } from "@orchestration/agents/Claims"
 import { filesIn } from "@orchestration/agents/programs/antigravity"
 import { BoardId } from "@orchestration/core/Ids"
 import type { Subprocess } from "bun"
+import { Schema } from "effect"
 import { fileBoard, ownerEnv, sleep, tempDir, until } from "../../../packages/core/test/LocalBoard.ts"
 import { migrate, registryIn, workerLaunch, writeLaunch } from "./WakeFiles.ts"
 
@@ -67,6 +69,15 @@ const type = (child: Subprocess<"pipe", Bun.BunFile, Bun.BunFile>, text: string)
   void child.stdin.flush()
 }
 const post = async (text: string) => String((await board.exec(lead, "reply", task, text)).message.id)
+const readTask = async () => (await board.exec(undefined, "read", task)).message.task
+const claimOnDisk = async () => {
+  await board.exec(worker, "tasks", "release", task)
+  await board.claim(worker, task, "--lease", "5m")
+}
+const AgySettings = Schema.fromJsonString(
+  Schema.Struct({ permissions: Schema.Struct({ allow: Schema.Array(Schema.String) }) })
+)
+const allowIn = (file: string) => Schema.decodeSync(AgySettings)(Fs.readFileSync(file, "utf8")).permissions.allow
 
 /** After how many seconds the listener starts again; its own time without it. */
 let refresh = ""
@@ -199,15 +210,91 @@ test("Ctrl-C stops the run, not the worker, and drops its message", async () => 
   expect(messages()[1]).not.toContain("HANG")
 }, 60000)
 
-test("after a refused step the worker is told to ask its lead, once; refused again, it waits for news", async () => {
+test("after a refused step the worker is told to ask its lead, once; refused again, the lead is told on the task", async () => {
   Fs.writeFileSync(Path.join(root, "bin/agy"), AGY.replace("*REFUSE*", "*REFUSE*|*refused*"))
   start("--", "REFUSE this")
   await runsBecome(2)
   expect(messages()[1]).toContain("A step of yours was refused (command)")
   expect(messages()[1]).toContain("ask_lead")
+  expect(messages()[1]).toContain(
+    "Only a write in a checkout you made in that same run may be done again: it is allowed from now on."
+  )
   await until("it listens", listening)
   expect(runs()).toHaveLength(2)
   expect(kept()).toBe(false)
+  const [text, ...rest] = await said()
+  expect(rest).toEqual([])
+  expect(text).toMatch(/^@\[.*\+agy-lead\] Antigravity refused a step \(command\), and my run ended\./)
+  expect((await readTask()).state).toBe("claimed")
+}, 60000)
+
+test("after a refused step, stopping without asking the lead still tells the lead on the task", async () => {
+  start("--", "REFUSE this")
+  await runsBecome(2)
+  await until("it listens", listening)
+  expect(runs()).toHaveLength(2)
+  const [text, ...rest] = await said()
+  expect(rest).toEqual([])
+  expect(text).toMatch(/^@\[.*\+agy-lead\] Antigravity refused a step \(command\), and my run ended\./)
+  expect((await readTask()).state).toBe("claimed")
+}, 60000)
+
+test("after a refused step, a worker that holds the task itself is not reported again", async () => {
+  await claimOnDisk()
+  const ask = AGY.replace(
+    "*FAIL*)",
+    `*ask_lead*) "${process.execPath}" "${BOARD_CLI}" tasks block "${task}" "May I run it?" --kind question --as "${worker}" --json >/dev/null; end '{"status":"SUCCESS"}' ;;\n  *FAIL*)`
+  )
+  Fs.writeFileSync(Path.join(root, "bin/agy"), ask)
+  start("--", "REFUSE this")
+  await runsBecome(2)
+  await until("it listens", listening)
+  expect(await readTask()).toMatchObject({
+    state: "blocked",
+    blocked: { kind: "question", reason: "May I run it?" }
+  })
+  expect(await said()).toEqual([])
+}, 60000)
+
+test("a post its lead makes while the refused worker's second run is on starts a run", async () => {
+  const slow = AGY.replace("*REFUSE*)", `*refused*) sleep 2; end '{"status":"SUCCESS"}' ;;\n  *REFUSE*)`)
+  Fs.writeFileSync(Path.join(root, "bin/agy"), slow)
+  start("--", "REFUSE this")
+  await runsBecome(2)
+  await sleep(300)
+  await post("Skip that command, use the other script")
+  await runsBecome(3)
+  expect(messages()[2]).toContain("> Skip that command, use the other script")
+}, 60000)
+
+test("a refused worker that goes on, says it waits for CI and ends its run keeps its claim", async () => {
+  const waits = `*refused*) "${process.execPath}" "${BOARD_CLI}" reply "${task}" "I did the rest another way; PR open, waiting for CI" --as "${worker}" --json >/dev/null; end '{"status":"SUCCESS"}' ;;\n  *REFUSE*)`
+  Fs.writeFileSync(Path.join(root, "bin/agy"), AGY.replace("*REFUSE*)", waits))
+  start("--", "REFUSE this")
+  await runsBecome(2)
+  await until("it listens", listening)
+  expect(await readTask()).toMatchObject({ state: "claimed", blocked: null })
+  expect((await said()).some((text) => /^@\[.*\+agy-lead\] Antigravity refused a step \(command\)/.test(text))).toBe(
+    true
+  )
+}, 60000)
+
+test("each run refreshes settings.json from the current worktrees folders", async () => {
+  start("--", "Check first")
+  await runsBecome(1)
+  await until("it listens", listening)
+  const { settings } = filesIn(dir())
+  const fresh = Path.join(root, "work/teapots-worktrees")
+  expect(Fs.existsSync(settings)).toBe(true)
+  expect(allowIn(settings)).not.toContain(`write_file(${fresh})`)
+
+  Fs.mkdirSync(fresh, { recursive: true })
+  await post("Try now")
+  await runsBecome(2)
+  await until("it listens again", listening)
+  const allow = allowIn(settings)
+  expect(allow).toContain(`write_file(${fresh})`)
+  expect(allow).toContain(`write_file(${Path.join(root, "work/teapots/.git/objects")})`)
 }, 60000)
 
 test("a message longer than an argument may be is cut, and says so", async () => {
