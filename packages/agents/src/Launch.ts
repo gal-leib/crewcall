@@ -799,16 +799,29 @@ const stepsOf = Effect.fnUntraced(function* (
     write: (file, text) => written(writeAtomically(file, text, 0o600), file)
   }
 
+  /** Makes `<clone>-worktrees` when `cwd` is a clone in `~/work`, so its first checkout is writable in that same run. */
+  const prepareWorktrees = Effect.fnUntraced(function* (cwd: string) {
+    const work = yield* fs.realPath(Path.join(env.home, "work")).pipe(Effect.option)
+    const here = yield* fs.realPath(cwd).pipe(Effect.option)
+    if (Option.isNone(work) || Option.isNone(here)) return
+    if (Path.dirname(here.value) !== work.value || here.value.endsWith("-worktrees")) return
+    const git = yield* fs.stat(Path.join(here.value, ".git")).pipe(Effect.option)
+    if (Option.exists(git, ({ type }) => type === "Directory"))
+      yield* fs.makeDirectory(`${here.value}-worktrees`, { recursive: true }).pipe(Effect.ignore)
+  })
+
   /** Writes the agent's files as its program reads them; what its pane runs. */
   const openingOf = (
-    { agent, env: paneEnv, token, model, cli, runtime }: Omit<Tab, "opening">,
+    { agent, cwd, env: paneEnv, token, model, cli, runtime }: Omit<Tab, "opening">,
     begin: Begin,
     prompt: Option.Option<string>,
     standing: string
   ) => {
     const mcp = Option.map(token, ({ file }) => ({ url: env.mcpUrl, tokenFile: file }))
     const facts: Facts = { agent, standing, tools: toolsOf(agent.role), env: paneEnv, mcp }
-    return programs[runtime].open(facts, { begin, model, cli, prompt }, desk)
+    return prepareWorktrees(cwd).pipe(
+      Effect.andThen(programs[runtime].open(facts, { begin, model, cli, prompt }, desk))
+    )
   }
 
   /**

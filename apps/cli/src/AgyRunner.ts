@@ -7,9 +7,10 @@ import * as Path from "node:path"
 import { BunServices } from "@effect/platform-bun"
 import * as Allowances from "@orchestration/agents/Allowances"
 import { atomicWriter } from "@orchestration/agents/AtomicWrite"
+import { boardCli, Claims } from "@orchestration/agents/Claims"
 import { Endpoint, SCRIPTS, settings } from "@orchestration/agents/Launch"
-import { flag } from "@orchestration/agents/Program"
-import { filesIn, mcpFile, Pane } from "@orchestration/agents/programs/antigravity"
+import { flag, worktreesIn } from "@orchestration/agents/Program"
+import { filesIn, mcpFile, Pane, settingsFile } from "@orchestration/agents/programs/antigravity"
 import { run } from "@orchestration/agents/Run"
 import { LeadError } from "@orchestration/agents/StepInputs"
 import { Board, Domain, Labels, Time, Wake } from "@orchestration/core"
@@ -105,6 +106,8 @@ const worker = Effect.fnUntraced(function* (
   const { launches } = yield* State
   const env = yield* settings
   const profile = yield* ownProfile
+  const cli = yield* boardCli
+  const claims = Claims.make(spawner, cli, profile, Option.some(env.board))
   const block = yield* Config.schema(LaunchRecord.Pane, "REX_BLOCK")
   const files = filesIn(dir)
   const pane = yield* fs.readFileString(files.pane).pipe(Effect.flatMap(Schema.decodeEffect(Pane)))
@@ -148,6 +151,10 @@ const worker = Effect.fnUntraced(function* (
     silent = up
     if (!up) return yield* new LeadError({ message: "the Board app does not answer" })
     if (stopped) return []
+    const worktrees = yield* worktreesIn(env.home)
+    yield* atomicWriter(fs)(files.settings, settingsFile(dir, env.home, worktrees), 0o600).pipe(
+      Effect.mapError((cause) => new LeadError({ message: `could not write ${files.settings}: ${cause.message}` }))
+    )
     const long = message.length > LONGEST
     if (long) yield* say(`(Too long for one message: only its first ${LONGEST} characters are sent.)\n`)
     const handle = yield* spawner
@@ -201,6 +208,24 @@ const worker = Effect.fnUntraced(function* (
     },
     (effect) => Effect.isSuccess(effect)
   )
+
+  const holdRefused = Effect.fnUntraced(function* (actions: ReadonlyArray<string>) {
+    const thread = yield* Effect.result(board.thread(pane.task))
+    if (Result.isFailure(thread))
+      return yield* say(`Could not check #${pane.task} after refusal: ${thread.failure.message}\n`)
+    const claimed = Option.exists(
+      Option.fromNullishOr(thread.success.message.task),
+      (task) => Domain.isClaimed(task) && Domain.claimedBy(task, profile)
+    )
+    if (!claimed) return
+    const list = Array.dedupe(actions).join(", ")
+    const reason = `Refused step (${list}); the worker stopped without asking its lead.`
+    const held = yield* Effect.result(claims.block(pane.task, Domain.Hold.cases.Question.make({ words: reason })))
+    if (Result.isSuccess(held)) return yield* say(`${reason} Held the task on a question for the lead.\n`)
+    const now = yield* DateTime.now
+    const words = `Antigravity refused a step (${list}), stopped without asking, and could not hold the task: ${held.failure.message}.`
+    yield* tell(words, "refused", block, DateTime.formatIso(now))
+  })
 
   /** Its allowance as read now, and in it the window that is used up; none when there is no number. */
   const allowance = Effect.gen(function* () {
@@ -314,7 +339,7 @@ const worker = Effect.fnUntraced(function* (
   let halfway = Option.isSome(left)
   let failed = false
   let soon = false
-  let told = false
+  let refused = Option.none<Array.NonEmptyReadonlyArray<string>>()
   /** A failed message that waits until its held task is given back, while news has a run of its own. */
   let aside = Option.none<string>()
   while (true) {
@@ -343,7 +368,6 @@ const worker = Effect.fnUntraced(function* (
     soon = false
     halfway = failed
     if (Result.isFailure(end)) {
-      told = false
       message = Option.some(whole)
       aside = Option.none()
       yield* say(`Antigravity stopped: ${end.failure.message}\n`)
@@ -358,10 +382,17 @@ const worker = Effect.fnUntraced(function* (
       }
       continue
     }
-    // Once: a worker refused again waits for news, instead of paying for the same refusal over and over.
-    told = !told && end.success.length > 0
-    message = told ? Option.some(refusedWords(end.success)) : aside
-    if (told) continue
+    if (!stopped && Option.isNone(refused) && Array.isReadonlyArrayNonEmpty(end.success)) {
+      refused = Option.some(end.success)
+      message = Option.some(refusedWords(end.success))
+      continue
+    }
+    if (Option.isSome(refused)) {
+      const actions = [...refused.value, ...end.success]
+      refused = Option.none()
+      if (!stopped) yield* holdRefused(actions)
+    }
+    message = aside
     aside = Option.none()
     failed = halfway = Option.isSome(message)
     if (Option.isSome(message)) yield* keep(message.value)

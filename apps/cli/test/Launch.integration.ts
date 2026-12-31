@@ -1349,6 +1349,48 @@ describe("a Codex agent's approvals, writable roots and Stop hook, at launch and
     expect((await launch(["resume", "proj-fix"])).code).toBe(0)
     expect(roots()).toEqual([Path.join(home, ".config/board"), current])
   })
+
+  test("launching in a ~/work clone creates its -worktrees folder so the first checkout is writable in that same run", async () => {
+    const AgySettings = Schema.fromJsonString(
+      Schema.Struct({ permissions: Schema.Struct({ allow: Schema.Array(Schema.String) }) })
+    )
+    const stamps = work("stamps")
+    Fs.mkdirSync(Path.join(stamps, ".git"), { recursive: true })
+    world.reads.set("1234", task1234)
+    expect((await launch(["worker", "proj-fix", "1234", "--runtime", "codex", "--cwd", stamps])).code).toBe(0)
+    expect(Fs.statSync(work("stamps-worktrees")).isDirectory()).toBe(true)
+    expect(roots()).toContain(work("stamps-worktrees"))
+
+    sql("DELETE FROM launches")
+    const parcels = work("parcels")
+    Fs.mkdirSync(Path.join(parcels, ".git"), { recursive: true })
+    expect((await launch(["worker", "proj-fix", "1234", "--runtime", "antigravity", "--cwd", parcels])).code).toBe(0)
+    expect(Fs.statSync(work("parcels-worktrees")).isDirectory()).toBe(true)
+    const agySettings = Schema.decodeSync(AgySettings)(
+      Fs.readFileSync(Path.join(launches, "agents/proj-fix/settings.json"), "utf8")
+    )
+    expect(agySettings.permissions.allow).toContain(`write_file(${work("parcels-worktrees")})`)
+    expect(agySettings.permissions.allow).toContain(`write_file(${Path.join(parcels, ".git/objects")})`)
+
+    // Non-clones in ~/work (plain dir, gitdir file, or *-worktrees) never get a sibling -worktrees folder.
+    for (const [name, setup] of [
+      ["plain", (dir: string) => Fs.mkdirSync(dir, { recursive: true })],
+      [
+        "linked",
+        (dir: string) => {
+          Fs.mkdirSync(dir, { recursive: true })
+          Fs.writeFileSync(Path.join(dir, ".git"), "gitdir: /elsewhere\n")
+        }
+      ],
+      ["odd-worktrees", (dir: string) => Fs.mkdirSync(Path.join(dir, ".git"), { recursive: true })]
+    ] as const) {
+      sql("DELETE FROM launches")
+      const dir = work(name)
+      setup(dir)
+      expect((await launch(["worker", "proj-fix", "1234", "--runtime", "codex", "--cwd", dir])).code).toBe(0)
+      expect(Fs.existsSync(work(`${name}-worktrees`))).toBe(false)
+    }
+  })
 })
 
 describe("an agent's token for the Board app's MCP endpoint: made per launch, never on Rex's command line, in a launch or in the database", () => {
